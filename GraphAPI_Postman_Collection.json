@@ -1,0 +1,957 @@
+{
+	"info": {
+		"_postman_id": "graphapi-collection-2025",
+		"name": "Graph API - Gestión de Árbol de Nodos",
+		"description": "Colección completa para probar la API REST de gestión de árbol jerárquico de nodos con soporte multiidioma y zonas horarias.\n\n**Características:**\n- Traducción automática de títulos\n- Conversión de zonas horarias\n- Profundidad configurable\n- Validación de eliminación\n\n**Variables configurables:**\n- `base_url`: URL base del servidor (default: http://localhost:8000)\n- `node_id`: ID del nodo a consultar/eliminar\n- `parent_id`: ID del nodo padre al crear\n- `language`: Código de idioma ISO 639-1 (es, en, fr, de, pt, it)\n- `timezone`: Zona horaria para timestamps (America/New_York, Europe/Madrid, etc.)\n- `depth`: Profundidad de jerarquía al listar hijos",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Listar Nodos Raíz",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar que la respuesta sea exitosa",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"// Validar estructura de respuesta",
+							"pm.test(\"Response has data array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('data');",
+							"    pm.expect(jsonData.data).to.be.an('array');",
+							"});",
+							"",
+							"// Guardar el primer node_id para otras peticiones",
+							"if (pm.response.json().data.length > 0) {",
+							"    pm.collectionVariables.set(\"node_id\", pm.response.json().data[0].id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Código de idioma ISO 639-1 para traducir los títulos"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/nodes?timezone={{timezone}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes"
+					],
+					"query": [
+						{
+							"key": "timezone",
+							"value": "{{timezone}}",
+							"description": "Zona horaria para el campo created_at"
+						}
+					]
+				},
+				"description": "Obtiene todos los nodos raíz (sin padre) del árbol. Los títulos se traducen según el header Accept-Language y los timestamps se convierten a la zona horaria especificada."
+			},
+			"response": [
+				{
+					"name": "Listar Nodos Raíz - Español",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "es"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/nodes?timezone=UTC",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes"
+							],
+							"query": [
+								{
+									"key": "timezone",
+									"value": "UTC"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"parent\": null,\n            \"title\": \"uno\",\n            \"created_at\": \"2025-10-23 15:00:28\"\n        },\n        {\n            \"id\": 2,\n            \"parent\": null,\n            \"title\": \"dos\",\n            \"created_at\": \"2025-10-23 15:00:28\"\n        },\n        {\n            \"id\": 3,\n            \"parent\": null,\n            \"title\": \"tres\",\n            \"created_at\": \"2025-10-23 15:00:28\"\n        }\n    ]\n}"
+				}
+			]
+		},
+		{
+			"name": "Crear Nodo Raíz",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar que la respuesta sea exitosa",
+							"pm.test(\"Status code is 201\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+							"// Validar estructura de respuesta",
+							"pm.test(\"Response has success and data\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('success', true);",
+							"    pm.expect(jsonData).to.have.property('data');",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"});",
+							"",
+							"// Guardar el ID del nodo creado",
+							"pm.collectionVariables.set(\"created_node_id\", pm.response.json().data.id);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Código de idioma para el título del nuevo nodo"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"parent_id\": null\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/nodes",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes"
+					]
+				},
+				"description": "Crea un nuevo nodo raíz (sin padre). El título se genera automáticamente basado en el ID del nodo creado y se traduce al idioma especificado.\n\n**Nota:** Deja `parent_id` como `null` o elimina el campo para crear un nodo raíz."
+			},
+			"response": [
+				{
+					"name": "Crear Nodo Raíz - Exitoso",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "es"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"parent_id\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/nodes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes"
+							]
+						}
+					},
+					"status": "Created",
+					"code": 201,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": true,\n    \"message\": \"Nodo creado exitosamente\",\n    \"data\": {\n        \"id\": 16,\n        \"parent\": null,\n        \"title\": \"dieciséis\",\n        \"created_at\": \"2025-10-23 15:30:45\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Crear Nodo Hijo",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar que la respuesta sea exitosa",
+							"pm.test(\"Status code is 201\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+							"// Validar que el nodo tenga el parent_id correcto",
+							"pm.test(\"Node has correct parent_id\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data.parent).to.eql(parseInt(pm.collectionVariables.get(\"parent_id\")));",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Código de idioma para el título del nuevo nodo"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"parent_id\": {{parent_id}}\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/nodes",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes"
+					]
+				},
+				"description": "Crea un nuevo nodo hijo asociado a un nodo padre existente. El `parent_id` debe ser el ID de un nodo que ya existe en la base de datos."
+			},
+			"response": [
+				{
+					"name": "Crear Nodo Hijo - Exitoso",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "en"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"parent_id\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/nodes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes"
+							]
+						}
+					},
+					"status": "Created",
+					"code": 201,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": true,\n    \"message\": \"Nodo creado exitosamente\",\n    \"data\": {\n        \"id\": 17,\n        \"parent\": 1,\n        \"title\": \"seventeen\",\n        \"created_at\": \"2025-10-23 16:15:30\"\n    }\n}"
+				},
+				{
+					"name": "Crear Nodo Hijo - Error Validación",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "es"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"parent_id\": 9999\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/nodes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes"
+							]
+						}
+					},
+					"status": "Unprocessable Entity",
+					"code": 422,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"message\": \"El parent id seleccionado no existe.\",\n    \"errors\": {\n        \"parent_id\": [\n            \"El parent id seleccionado no existe.\"\n        ]\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Obtener Nodo por ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar respuesta exitosa",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"// Validar estructura",
+							"pm.test(\"Response has node data\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('success', true);",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"    pm.expect(jsonData.data).to.have.property('title');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Idioma para traducir el título"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/{{node_id}}?timezone={{timezone}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"{{node_id}}"
+					],
+					"query": [
+						{
+							"key": "timezone",
+							"value": "{{timezone}}",
+							"description": "Zona horaria para el timestamp"
+						}
+					]
+				},
+				"description": "Obtiene la información de un nodo específico por su ID. Incluye el título traducido y el timestamp convertido a la zona horaria especificada."
+			},
+			"response": [
+				{
+					"name": "Obtener Nodo - Exitoso",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "fr"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/5?timezone=Europe/Paris",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"5"
+							],
+							"query": [
+								{
+									"key": "timezone",
+									"value": "Europe/Paris"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": true,\n    \"data\": {\n        \"id\": 5,\n        \"parent\": 1,\n        \"title\": \"cinq\",\n        \"created_at\": \"2025-10-23 17:00:28\"\n    }\n}"
+				},
+				{
+					"name": "Obtener Nodo - No Encontrado",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "es"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/9999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"9999"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": false,\n    \"message\": \"Nodo no encontrado\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Listar Hijos (Profundidad 1)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar respuesta exitosa",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"// Validar que retorna array",
+							"pm.test(\"Response has children array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('data');",
+							"    pm.expect(jsonData.data).to.be.an('array');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Idioma para traducir los títulos"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/{{node_id}}/children?depth=1&timezone={{timezone}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"{{node_id}}",
+						"children"
+					],
+					"query": [
+						{
+							"key": "depth",
+							"value": "1",
+							"description": "Profundidad de la jerarquía (1 = solo hijos directos)"
+						},
+						{
+							"key": "timezone",
+							"value": "{{timezone}}",
+							"description": "Zona horaria para timestamps"
+						}
+					]
+				},
+				"description": "Obtiene solo los hijos directos (primer nivel) de un nodo específico. El parámetro `depth=1` limita la consulta a un solo nivel de profundidad."
+			},
+			"response": [
+				{
+					"name": "Listar Hijos Nivel 1 - Exitoso",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "es"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/1/children?depth=1&timezone=UTC",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"1",
+								"children"
+							],
+							"query": [
+								{
+									"key": "depth",
+									"value": "1"
+								},
+								{
+									"key": "timezone",
+									"value": "UTC"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"id\": 4,\n            \"parent\": 1,\n            \"title\": \"cuatro\",\n            \"created_at\": \"2025-10-23 15:00:28\"\n        },\n        {\n            \"id\": 5,\n            \"parent\": 1,\n            \"title\": \"cinco\",\n            \"created_at\": \"2025-10-23 15:00:28\"\n        }\n    ]\n}"
+				}
+			]
+		},
+		{
+			"name": "Listar Hijos (Profundidad 2)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar respuesta exitosa",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"// Validar que los hijos tienen sus propios hijos",
+							"pm.test(\"Children have nested children\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    if (jsonData.data.length > 0 && jsonData.data[0].children) {",
+							"        pm.expect(jsonData.data[0].children).to.be.an('array');",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Idioma para traducir los títulos"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/{{node_id}}/children?depth=2&timezone={{timezone}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"{{node_id}}",
+						"children"
+					],
+					"query": [
+						{
+							"key": "depth",
+							"value": "2",
+							"description": "Profundidad 2 = hijos y nietos"
+						},
+						{
+							"key": "timezone",
+							"value": "{{timezone}}",
+							"description": "Zona horaria para timestamps"
+						}
+					]
+				},
+				"description": "Obtiene los hijos hasta el segundo nivel de profundidad (hijos y nietos). Cada hijo incluye sus propios hijos en la respuesta anidada."
+			},
+			"response": [
+				{
+					"name": "Listar Hijos Nivel 2 - Exitoso",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept-Language",
+								"value": "en"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/1/children?depth=2&timezone=America/New_York",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"1",
+								"children"
+							],
+							"query": [
+								{
+									"key": "depth",
+									"value": "2"
+								},
+								{
+									"key": "timezone",
+									"value": "America/New_York"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"id\": 4,\n            \"parent\": 1,\n            \"title\": \"four\",\n            \"created_at\": \"2025-10-23 11:00:28\",\n            \"children\": [\n                {\n                    \"id\": 9,\n                    \"parent\": 4,\n                    \"title\": \"nine\",\n                    \"created_at\": \"2025-10-23 11:00:28\"\n                },\n                {\n                    \"id\": 10,\n                    \"parent\": 4,\n                    \"title\": \"ten\",\n                    \"created_at\": \"2025-10-23 11:00:28\"\n                }\n            ]\n        },\n        {\n            \"id\": 5,\n            \"parent\": 1,\n            \"title\": \"five\",\n            \"created_at\": \"2025-10-23 11:00:28\",\n            \"children\": []\n        }\n    ]\n}"
+				}
+			]
+		},
+		{
+			"name": "Listar Hijos (Profundidad 3+)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept-Language",
+						"value": "{{language}}",
+						"description": "Idioma para traducir los títulos"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/{{node_id}}/children?depth=3&timezone={{timezone}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"{{node_id}}",
+						"children"
+					],
+					"query": [
+						{
+							"key": "depth",
+							"value": "3",
+							"description": "Profundidad 3+ = múltiples niveles anidados"
+						},
+						{
+							"key": "timezone",
+							"value": "{{timezone}}",
+							"description": "Zona horaria para timestamps"
+						}
+					]
+				},
+				"description": "Obtiene los hijos hasta el tercer nivel o más. Útil para visualizar ramas completas del árbol con múltiples niveles de anidación."
+			},
+			"response": []
+		},
+		{
+			"name": "Eliminar Nodo Sin Hijos",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar eliminación exitosa",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Deletion was successful\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('success', true);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/15",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"15"
+					]
+				},
+				"description": "Elimina un nodo que NO tiene hijos. El nodo 15 es un nodo hoja en los datos de prueba, por lo que puede ser eliminado sin problemas.\n\n**Nota:** Solo se pueden eliminar nodos sin hijos."
+			},
+			"response": [
+				{
+					"name": "Eliminar Nodo - Exitoso",
+					"originalRequest": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/15",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"15"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": true,\n    \"message\": \"Nodo eliminado exitosamente\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Eliminar Nodo Con Hijos (Error)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar que retorna error 409",
+							"pm.test(\"Status code is 409 Conflict\", function () {",
+							"    pm.response.to.have.status(409);",
+							"});",
+							"",
+							"pm.test(\"Error code is NODE_HAS_CHILDREN\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('error', 'NODE_HAS_CHILDREN');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/1",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"1"
+					]
+				},
+				"description": "Intenta eliminar un nodo que TIENE hijos. Esta operación fallará con un error 409 (Conflict) porque el nodo 1 es un nodo raíz con múltiples descendientes.\n\n**Resultado esperado:** Error de validación."
+			},
+			"response": [
+				{
+					"name": "Eliminar Nodo Con Hijos - Error",
+					"originalRequest": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"1"
+							]
+						}
+					},
+					"status": "Conflict",
+					"code": 409,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": false,\n    \"message\": \"No se puede eliminar el nodo porque tiene nodos hijos\",\n    \"error\": \"NODE_HAS_CHILDREN\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Eliminar Nodo Inexistente (Error)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Validar que retorna error 404",
+							"pm.test(\"Status code is 404 Not Found\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/nodes/9999",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"nodes",
+						"9999"
+					]
+				},
+				"description": "Intenta eliminar un nodo que no existe en la base de datos. Retorna un error 404 (Not Found)."
+			},
+			"response": [
+				{
+					"name": "Eliminar Nodo Inexistente - Error",
+					"originalRequest": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/nodes/9999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"nodes",
+								"9999"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [],
+					"body": "{\n    \"success\": false,\n    \"message\": \"No query results for model [App\\\\Models\\\\Node] 9999\"\n}"
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Script pre-request global para toda la colección",
+					"// Aquí puedes agregar lógica que se ejecute antes de cada petición",
+					"",
+					"// Por ejemplo, logging de las variables actuales:",
+					"console.log('Base URL:', pm.collectionVariables.get('base_url'));",
+					"console.log('Language:', pm.collectionVariables.get('language'));",
+					"console.log('Timezone:', pm.collectionVariables.get('timezone'));"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Script de test global para toda la colección",
+					"// Se ejecuta después de cada petición",
+					"",
+					"// Validar que todas las respuestas sean JSON",
+					"pm.test(\"Content-Type is JSON\", function () {",
+					"    pm.response.to.have.header(\"Content-Type\");",
+					"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "node_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "parent_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "language",
+			"value": "es",
+			"type": "string"
+		},
+		{
+			"key": "timezone",
+			"value": "UTC",
+			"type": "string"
+		},
+		{
+			"key": "depth",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "created_node_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

@@ -22,8 +22,13 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * )
  *
  * @OA\Server(
+ *     url="https://graphapi.plugnova.info",
+ *     description="Servidor de Producción"
+ * )
+ *
+ * @OA\Server(
  *     url="http://localhost:8000",
- *     description="Servidor Local"
+ *     description="Servidor Local (Desarrollo)"
  * )
  *
  * @OA\Tag(

@@ -2,6 +2,16 @@
 
 API REST desarrollada en Laravel 12 para gestionar un árbol jerárquico de nodos con soporte para traducción multiidioma y conversión de zonas horarias.
 
+## 🌐 Demo en Producción
+
+La API está desplegada y disponible en:
+
+**🔗 URL Base:** https://graphapi.plugnova.info
+
+**📖 Documentación Swagger:** https://graphapi.plugnova.info/api/documentation
+
+**⚙️ Servidor:** VPS Ubuntu 22.04 con Apache + PHP 8.2 + MySQL
+
 ## 🚀 Características
 
 - ✅ **Gestión de árbol jerárquico** con múltiples nodos raíz
@@ -11,6 +21,7 @@ API REST desarrollada en Laravel 12 para gestionar un árbol jerárquico de nodo
 - ✅ **Validación inteligente** para eliminación de nodos
 - ✅ **Documentación Swagger/OpenAPI** integrada
 - ✅ **Código bien estructurado** siguiendo mejores prácticas de Laravel
+- ✅ **Colección de Postman** incluida para pruebas
 
 ## 📋 Requisitos
 
@@ -69,9 +80,80 @@ La API estará disponible en: `http://localhost:8000`
 ## 📚 Documentación API
 
 Accede a la documentación interactiva Swagger en:
+
+**Local:**
 ```
 http://localhost:8000/api/documentation
 ```
+
+**Producción:**
+```
+https://graphapi.plugnova.info/api/documentation
+```
+
+### Cambiar entre Servidores en Swagger
+
+La documentación Swagger incluye **múltiples servidores configurados**. En la interfaz de Swagger UI verás un **dropdown** en la parte superior que te permite elegir entre:
+
+- 🌐 **Servidor de Producción** - `https://graphapi.plugnova.info`
+- 💻 **Servidor Local (Desarrollo)** - `http://localhost:8000`
+
+Simplemente selecciona el servidor que deseas usar y todas las peticiones de prueba se ejecutarán contra ese entorno.
+
+## 📮 Colección de Postman
+
+El proyecto incluye una colección completa de Postman para facilitar las pruebas de la API.
+
+### Archivo de Colección
+📁 `GraphAPI_Postman_Collection.json`
+
+### Cómo Importar en Postman
+
+1. Abre Postman
+2. Haz clic en **"Import"** (botón superior izquierdo)
+3. Selecciona el archivo `GraphAPI_Postman_Collection.json`
+4. Confirma la importación
+
+### Peticiones Incluidas
+
+La colección incluye **10 peticiones pre-configuradas**:
+
+- ✅ Listar Nodos Raíz
+- ✅ Crear Nodo Raíz
+- ✅ Crear Nodo Hijo
+- ✅ Obtener Nodo por ID
+- ✅ Listar Hijos (Profundidad 1, 2 y 3+)
+- ✅ Eliminar Nodo Sin Hijos
+- ✅ Eliminar Nodo Con Hijos (Error esperado)
+- ✅ Eliminar Nodo Inexistente (Error esperado)
+
+### Variables Configurables
+
+| Variable | Valor por Defecto | Descripción |
+|----------|-------------------|-------------|
+| `base_url` | `http://localhost:8000` | Cambiar a `https://graphapi.plugnova.info` para producción |
+| `language` | `es` | Código ISO 639-1 (es, en, fr, de, pt, it) |
+| `timezone` | `UTC` | Zona horaria (America/New_York, Europe/Madrid) |
+| `node_id` | `1` | ID del nodo para consultas |
+| `parent_id` | `1` | ID del padre al crear nodos |
+| `depth` | `1` | Profundidad de jerarquía |
+
+### Características de la Colección
+
+- ✅ **Tests automáticos** en cada petición
+- ✅ **Ejemplos de respuestas** exitosas y de error
+- ✅ **Variables dinámicas** fáciles de configurar
+- ✅ **Documentación inline** en cada endpoint
+- ✅ **Scripts pre/post-request** para validación
+
+### Cambiar entre Local y Producción
+
+Para usar la API en producción, edita la variable `base_url`:
+
+1. Clic derecho en la colección → **"Edit"**
+2. Pestaña **"Variables"**
+3. Cambiar `base_url` de `http://localhost:8000` a `https://graphapi.plugnova.info`
+4. Guardar cambios
 
 ## 🛣️ Endpoints
 
@@ -86,8 +168,16 @@ http://localhost:8000/api/documentation
 ## 📝 Ejemplos de Uso
 
 ### Listar nodos raíz en español
+
+**Local:**
 ```bash
 curl -X GET http://localhost:8000/api/nodes \
+  -H "Accept-Language: es"
+```
+
+**Producción:**
+```bash
+curl -X GET https://graphapi.plugnova.info/api/nodes \
   -H "Accept-Language: es"
 ```
 
@@ -112,8 +202,18 @@ curl -X GET http://localhost:8000/api/nodes \
 ```
 
 ### Crear un nodo hijo
+
+**Local:**
 ```bash
 curl -X POST http://localhost:8000/api/nodes \
+  -H "Content-Type: application/json" \
+  -H "Accept-Language: es" \
+  -d '{"parent_id": 1}'
+```
+
+**Producción:**
+```bash
+curl -X POST https://graphapi.plugnova.info/api/nodes \
   -H "Content-Type: application/json" \
   -H "Accept-Language: es" \
   -d '{"parent_id": 1}'
@@ -134,14 +234,29 @@ curl -X POST http://localhost:8000/api/nodes \
 ```
 
 ### Listar hijos con profundidad y zona horaria
+
+**Local:**
 ```bash
 curl -X GET "http://localhost:8000/api/nodes/1/children?depth=2&timezone=America/New_York" \
   -H "Accept-Language: en"
 ```
 
+**Producción:**
+```bash
+curl -X GET "https://graphapi.plugnova.info/api/nodes/1/children?depth=2&timezone=America/New_York" \
+  -H "Accept-Language: en"
+```
+
 ### Eliminar un nodo
+
+**Local:**
 ```bash
 curl -X DELETE http://localhost:8000/api/nodes/15
+```
+
+**Producción:**
+```bash
+curl -X DELETE https://graphapi.plugnova.info/api/nodes/15
 ```
 
 **Respuesta exitosa:**
