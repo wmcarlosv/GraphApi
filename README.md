@@ -6,9 +6,13 @@ API REST desarrollada en Laravel 12 para gestionar un árbol jerárquico de nodo
 
 La API está desplegada y disponible en:
 
-**🔗 URL Base:** https://graphapi.plugnova.info
+**🏠 Página Principal:** https://graphapi.plugnova.info
+
+**🔗 URL Base API:** https://graphapi.plugnova.info/api
 
 **📖 Documentación Swagger:** https://graphapi.plugnova.info/api/documentation
+
+**📥 Descargar Colección Postman:** https://graphapi.plugnova.info/download/postman-collection
 
 **⚙️ Servidor:** VPS Ubuntu 22.04 con Apache + PHP 8.2 + MySQL
 
@@ -76,6 +80,19 @@ php artisan serve
 ```
 
 La API estará disponible en: `http://localhost:8000`
+
+### 8. Visualizar la página de bienvenida
+```bash
+# Abre tu navegador en la raíz del proyecto
+http://localhost:8000
+```
+
+La página de bienvenida incluye:
+- 📋 Descripción del proyecto
+- 🎯 Características principales visuales
+- 🔗 Botones de acceso rápido a Swagger y API
+- 📥 Descarga directa de la colección de Postman
+- 🏷️ Stack tecnológico
 
 ## 📚 Documentación API
 
