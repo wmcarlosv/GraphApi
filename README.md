@@ -23,7 +23,7 @@ API REST desarrollada en Laravel 12 para gestionar un árbol jerárquico de nodo
 
 ### 1. Clonar el repositorio
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/wmcarlosv/GraphApi.git
 cd GraphApi
 ```
 
